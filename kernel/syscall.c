@@ -7,6 +7,8 @@
 #include "syscall.h"
 #include "defs.h"
 
+int syscall_count[64];       // Per-syscall invocation counters
+
 // Fetch the uint64 at addr from the current process.
 int
 fetchaddr(uint64 addr, uint64 *ip)
@@ -138,7 +140,7 @@ syscall(void)
 
   num = p->trapframe->a7;
   if(num > 0 && num < NELEM(syscalls) && syscalls[num]) {
-    p->syscall_count[num]++;
+    syscall_count[num]++;
     // Use num to lookup the system call function for num, call it,
     // and store its return value in p->trapframe->a0
     p->trapframe->a0 = syscalls[num]();
@@ -147,4 +149,16 @@ syscall(void)
             p->pid, p->name, num);
     p->trapframe->a0 = -1;
   }
+}
+
+uint64
+sys_getcnt(void)
+{
+  int num;
+  argint(0, &num);
+  if(num < 0 || num >= 64)
+    return -1;
+
+  // Retorna o valor GLOBAL acumulado
+  return syscall_count[num];
 }

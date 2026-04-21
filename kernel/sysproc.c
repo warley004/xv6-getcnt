@@ -95,20 +95,6 @@ sys_kill(void)
   return kkill(pid);
 }
 
-uint64
-sys_getcnt(void)
-{
-  int num;
-  struct proc *p;
-
-  argint(0, &num);
-  if(num < 0 || num >= 64)
-    return -1;
-
-  p = myproc();
-  return p->syscall_count[num];
-}
-
 // return how many clock tick interrupts have occurred
 // since start.
 uint64
